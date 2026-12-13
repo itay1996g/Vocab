@@ -25,6 +25,7 @@ const DEFAULT_SETUP: Setup = { scope: 'all', size: 10, direction: 'forward' }
 const SIZE_OPTIONS = [
   { value: 10, label: '10' },
   { value: 20, label: '20' },
+  { value: 50, label: '50' },
   { value: ALL_WORDS, label: 'All' },
 ]
 
@@ -97,7 +98,6 @@ export function PracticeSetup({ mode, words, decks, onStart, onGoToWords }: Prac
       >
         Start {mode === 'cards' ? 'flashcards' : 'quiz'} with {plural(sessionSize, 'word')}
       </button>
-      <p className="hint">Words you miss come back more often.</p>
     </>
   )
 }

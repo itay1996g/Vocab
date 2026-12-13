@@ -1,4 +1,4 @@
-import { MAX_STRENGTH, isHard, type Deck, type Word } from './db'
+import { isHard, type Deck, type Word } from './db'
 
 export type Direction = 'forward' | 'backward' | 'mixed'
 
@@ -29,13 +29,10 @@ export function wordsInScope(words: Word[], scope: Scope): Word[] {
   return words.filter((word) => `deck:${word.deckId}` === scope)
 }
 
-// Weighted pick: a new or missed word is up to 6 times more likely than a word you know well.
 export function pickItems(words: Word[], size: number, direction: Direction): PracticeItem[] {
-  const ranked = words
-    .map((word) => ({ word, rank: Math.random() ** (1 / (MAX_STRENGTH + 1 - word.strength)) }))
-    .sort((first, second) => second.rank - first.rank)
-  const picked = size === ALL_WORDS ? ranked : ranked.slice(0, size)
-  return picked.map(({ word }) => ({
+  const shuffled = shuffle(words)
+  const picked = size === ALL_WORDS ? shuffled : shuffled.slice(0, size)
+  return picked.map((word) => ({
     word,
     reversed: direction === 'backward' || (direction === 'mixed' && Math.random() < 0.5),
   }))
