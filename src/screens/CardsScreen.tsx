@@ -50,6 +50,8 @@ export function CardsScreen({ words, decks, lesson, onGoToWords }: CardsScreenPr
   const prompt = promptOf(item)
   const answer = answerOf(item)
   const comment = item.word.comment
+  // The hint of a word often holds the word itself, so it shows only when the word is the prompt.
+  const hintAvailable = Boolean(comment) && !item.reversed
 
   const handleAnswer = async (knewIt: boolean) => {
     setFlipped(false)
@@ -74,12 +76,12 @@ export function CardsScreen({ words, decks, lesson, onGoToWords }: CardsScreenPr
             <span className={prompt.length > LONG_TEXT_LENGTH ? 'face-text long' : 'face-text'} dir="auto">
               {prompt}
             </span>
-            {comment && hintShown && (
+            {hintAvailable && hintShown && (
               <span className="face-comment" dir="auto">
                 {comment}
               </span>
             )}
-            {comment && !hintShown && (
+            {hintAvailable && !hintShown && (
               <button
                 className="hint-button"
                 onClick={(event) => {

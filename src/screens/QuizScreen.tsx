@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { isCorrectAnswer } from '../answer'
+import { isCorrectAnswer, normalizeText } from '../answer'
 import { recordReview, type Deck, type Lesson, type Word } from '../db'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
@@ -67,6 +67,12 @@ export function QuizScreen({ words, decks, lesson, onGoToWords }: QuizScreenProp
   const item = session.items[session.results.length]
   const expectedAnswer = answerOf(item)
   const checked = checkedCorrect !== null
+  // The prompt "to be" fits ser and estar, so each word with the same translation is a correct answer.
+  const correctAnswers = item.reversed
+    ? words.filter((word) => normalizeText(word.translation) === normalizeText(item.word.translation)).map((word) => word.term)
+    : [expectedAnswer]
+  // The hint of a word often holds the word itself, so it shows only when the word is the prompt.
+  const hintAvailable = Boolean(item.word.comment) && !item.reversed
 
   const goToNext = async (correct: boolean) => {
     // Keeps the keyboard open on iPhone: focus works only inside the tap itself.
@@ -85,7 +91,7 @@ export function QuizScreen({ words, decks, lesson, onGoToWords }: QuizScreenProp
       return
     }
     if (!typedAnswer.trim()) return
-    setCheckedCorrect(isCorrectAnswer(typedAnswer, expectedAnswer))
+    setCheckedCorrect(correctAnswers.some((answer) => isCorrectAnswer(typedAnswer, answer)))
   }
 
   const showAnswer = () => {
@@ -114,7 +120,7 @@ export function QuizScreen({ words, decks, lesson, onGoToWords }: QuizScreenProp
             {item.word.comment}
           </span>
         )}
-        {item.word.comment && !checked && !hintShown && (
+        {hintAvailable && !checked && !hintShown && (
           <button className="hint-button" type="button" onClick={showHint}>
             Show hint
           </button>
@@ -141,14 +147,14 @@ export function QuizScreen({ words, decks, lesson, onGoToWords }: QuizScreenProp
             <strong>
               <Icon name="check" size={20} /> Correct!
             </strong>
-            <span dir="auto">{expectedAnswer}</span>
+            <span dir="auto">{correctAnswers.join(', ')}</span>
           </div>
         )}
         {checkedCorrect === false && (
           <div className="feedback bad">
             <strong>{typedAnswer ? 'Not quite' : 'The answer is'}</strong>
             <span className="expected" dir="auto">
-              {expectedAnswer}
+              {correctAnswers.join(', ')}
             </span>
           </div>
         )}
