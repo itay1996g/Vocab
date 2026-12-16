@@ -2,7 +2,7 @@ import { isHard, type Deck, type Word } from './db'
 
 export type Direction = 'forward' | 'backward' | 'mixed'
 
-// 'all', 'hard' or 'deck:<id>'.
+// 'all', 'hard', 'lesson' or 'deck:<id>'.
 export type Scope = string
 
 export interface PracticeItem {
@@ -23,9 +23,10 @@ export function validScope(scope: Scope, decks: Deck[]): Scope {
   return deckExists ? scope : 'all'
 }
 
-export function wordsInScope(words: Word[], scope: Scope): Word[] {
+export function wordsInScope(words: Word[], scope: Scope, lessonWordIds: Set<number>): Word[] {
   if (scope === 'all') return words
   if (scope === 'hard') return words.filter(isHard)
+  if (scope === 'lesson') return words.filter((word) => lessonWordIds.has(word.id))
   return words.filter((word) => `deck:${word.deckId}` === scope)
 }
 

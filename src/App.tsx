@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { db } from './db'
+import { LAST_LESSON_ID, db } from './db'
 import { Icon, type IconName } from './components/Icon'
 import { CardsScreen } from './screens/CardsScreen'
 import { QuizScreen } from './screens/QuizScreen'
@@ -20,6 +20,8 @@ export function App() {
   const [activeTab, setActiveTab] = useState<Tab>('words')
   const words = useLiveQuery(() => db.words.toArray(), [])
   const decks = useLiveQuery(() => db.decks.toArray(), [])
+  // Undefined also when you have no lesson yet, so the app does not wait for it.
+  const lesson = useLiveQuery(() => db.lessons.get(LAST_LESSON_ID), [])
 
   if (!words || !decks) return null
 
@@ -35,13 +37,13 @@ export function App() {
     <>
       <div className="status-bar-backdrop" />
       <div hidden={activeTab !== 'words'}>
-        <WordsScreen words={words} decks={sortedDecks} />
+        <WordsScreen words={words} decks={sortedDecks} lesson={lesson} />
       </div>
       <div hidden={activeTab !== 'cards'}>
-        <CardsScreen words={words} decks={sortedDecks} onGoToWords={() => openTab('words')} />
+        <CardsScreen words={words} decks={sortedDecks} lesson={lesson} onGoToWords={() => openTab('words')} />
       </div>
       <div hidden={activeTab !== 'quiz'}>
-        <QuizScreen words={words} decks={sortedDecks} onGoToWords={() => openTab('words')} />
+        <QuizScreen words={words} decks={sortedDecks} lesson={lesson} onGoToWords={() => openTab('words')} />
       </div>
       <div hidden={activeTab !== 'settings'}>
         <SettingsScreen words={words} decks={sortedDecks} />

@@ -1,5 +1,7 @@
 import Dexie, { type EntityTable, type Transaction } from 'dexie'
+import starterLesson from './data/starter-lesson.txt?raw'
 import starterWords from './data/starter-words.json'
+import { writeLesson } from './lesson'
 
 export interface Deck {
   id: number
@@ -23,11 +25,23 @@ export interface Word {
   comment?: string
 }
 
+// The words of your last lesson. The text is the list you pasted, so you can edit it again.
+export interface Lesson {
+  id: number
+  text: string
+  wordIds: number[]
+  // The words that the lesson added to the bank. An edit of their line changes them.
+  createdWordIds: number[]
+}
+
+export const LAST_LESSON_ID = 1
+
 export const MAX_STRENGTH = 5
 
 export const db = new Dexie('vocab') as Dexie & {
   decks: EntityTable<Deck, 'id'>
   words: EntityTable<Word, 'id'>
+  lessons: EntityTable<Lesson, 'id'>
 }
 
 export interface WordList {
@@ -39,18 +53,28 @@ const STARTER_WORDS = starterWords as WordList
 
 // A new install gets the starter words when the database is created, and an older install gets the missing ones at each upgrade.
 // Add 1 to the version when the starter words change.
-db.version(5)
-  .stores({ decks: '++id', words: '++id, deckId' })
+db.version(6)
+  .stores({ decks: '++id', words: '++id, deckId', lessons: 'id' })
   .upgrade(async (transaction) => {
     // An empty bank was deleted on purpose, so it stays empty.
     if ((await transaction.table('words').count()) === 0) return
     await addStarterWords(transaction)
     await moveStarterWordsOutOfNouns(transaction)
+    await addStarterLesson(transaction)
   })
-db.on('populate', (transaction) => addStarterWords(transaction))
+db.on('populate', async (transaction) => {
+  await addStarterWords(transaction)
+  await addStarterLesson(transaction)
+})
 
 function addStarterWords(transaction: Transaction) {
   return mergeWords(STARTER_WORDS, transaction.table('decks'), transaction.table('words'))
+}
+
+// The app comes with a first lesson. A lesson that you saved stays, also after an upgrade.
+async function addStarterLesson(transaction: Transaction) {
+  if (await transaction.table('lessons').get(LAST_LESSON_ID)) return
+  await writeLesson(starterLesson, transaction.table('words'), transaction.table('lessons'))
 }
 
 // Version 3 moved some starter words from Nouns to topic decks, like mesa to House. A word that is still in Nouns moves too.
@@ -139,8 +163,9 @@ export async function deleteDeck(deckId: number, { withWords }: { withWords: boo
 }
 
 export async function clearAllData() {
-  await db.transaction('rw', db.decks, db.words, async () => {
+  await db.transaction('rw', db.decks, db.words, db.lessons, async () => {
     await db.words.clear()
     await db.decks.clear()
+    await db.lessons.clear()
   })
 }

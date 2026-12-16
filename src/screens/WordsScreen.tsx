@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { normalizeText } from '../answer'
-import { db, isHard, type Deck, type Word } from '../db'
+import { db, isHard, type Deck, type Lesson, type Word } from '../db'
 import { DecksModal } from '../components/DecksModal'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
@@ -13,9 +13,10 @@ import { plural, validScope, wordsInScope, type Scope } from '../practice'
 interface WordsScreenProps {
   words: Word[]
   decks: Deck[]
+  lesson: Lesson | undefined
 }
 
-export function WordsScreen({ words, decks }: WordsScreenProps) {
+export function WordsScreen({ words, decks, lesson }: WordsScreenProps) {
   const [searchText, setSearchText] = useState('')
   const [selectedScope, setSelectedScope] = useState<Scope>('all')
   const [editedWord, setEditedWord] = useState<Word | 'new' | null>(null)
@@ -26,7 +27,8 @@ export function WordsScreen({ words, decks }: WordsScreenProps) {
   const scope = validScope(selectedScope, decks)
   const deckNames = new Map(decks.map((deck) => [deck.id, deck.name]))
   const query = normalizeText(searchText)
-  const visibleWords = wordsInScope(words, scope)
+  const lessonWordIds = new Set(lesson?.wordIds)
+  const visibleWords = wordsInScope(words, scope, lessonWordIds)
     .filter((word) => normalizeText(word.term).includes(query) || normalizeText(word.translation).includes(query))
     .sort((first, second) => second.createdAt - first.createdAt)
   const selectedDeckId = scope.startsWith('deck:') ? Number(scope.slice('deck:'.length)) : null
@@ -98,7 +100,7 @@ export function WordsScreen({ words, decks }: WordsScreenProps) {
               enterKeyHint="search"
             />
           </label>
-          <ScopeChips words={words} decks={decks} value={scope} onChange={setSelectedScope} />
+          <ScopeChips words={words} decks={decks} lessonWordIds={lessonWordIds} value={scope} onChange={setSelectedScope} />
 
           {visibleWords.length === 0 && <p className="hint">No words match your search.</p>}
           <ul className={selectedIds ? 'word-list selecting' : 'word-list'}>

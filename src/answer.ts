@@ -12,20 +12,20 @@ export function normalizeText(text: string): string {
     .trim()
 }
 
-// English verbs: "to have" and "have" are the same answer.
-function withoutInfinitiveTo(normalizedText: string): string {
-  return normalizedText.replace(/^to /, '')
+// "to have" and "have" are the same answer, and so are "a camp" and "camp", or "el marisco" and "marisco".
+function withoutLeadingWord(normalizedText: string): string {
+  return normalizedText.replace(/^(?:to|a|an|the|el|la|los|las|un|una) /, '')
 }
 
 // The saved text can hold several answers ("big, large / huge") and notes in parentheses.
 function acceptedAnswers(expected: string): string[] {
   const parts = [expected, ...expected.split(/[,/;\n]/)]
   const partsWithoutNotes = parts.map((part) => part.replace(/\(.*?\)/g, ''))
-  return [...parts, ...partsWithoutNotes].map(normalizeText).map(withoutInfinitiveTo).filter(Boolean)
+  return [...parts, ...partsWithoutNotes].map(normalizeText).map(withoutLeadingWord).filter(Boolean)
 }
 
 export function isCorrectAnswer(answer: string, expected: string): boolean {
-  const normalizedAnswer = withoutInfinitiveTo(normalizeText(answer))
+  const normalizedAnswer = withoutLeadingWord(normalizeText(answer))
   if (!normalizedAnswer) return false
   return acceptedAnswers(expected).includes(normalizedAnswer)
 }

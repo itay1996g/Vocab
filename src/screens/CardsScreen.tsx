@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { recordReview, type Deck, type Word } from '../db'
+import { recordReview, type Deck, type Lesson, type Word } from '../db'
 import { PracticeSetup } from '../components/PracticeSetup'
 import { Screen } from '../components/Screen'
 import { SessionBar } from '../components/SessionBar'
@@ -11,10 +11,11 @@ const LONG_TEXT_LENGTH = 40
 interface CardsScreenProps {
   words: Word[]
   decks: Deck[]
+  lesson: Lesson | undefined
   onGoToWords: () => void
 }
 
-export function CardsScreen({ words, decks, onGoToWords }: CardsScreenProps) {
+export function CardsScreen({ words, decks, lesson, onGoToWords }: CardsScreenProps) {
   const [session, setSession] = useState<Session | null>(null)
   const [flipped, setFlipped] = useState(false)
   const [hintShown, setHintShown] = useState(false)
@@ -28,7 +29,7 @@ export function CardsScreen({ words, decks, onGoToWords }: CardsScreenProps) {
   if (!session) {
     return (
       <Screen title="Flashcards" subtitle="Tap a card to see the answer">
-        <PracticeSetup mode="cards" words={words} decks={decks} onStart={startSession} onGoToWords={onGoToWords} />
+        <PracticeSetup mode="cards" words={words} decks={decks} lesson={lesson} onStart={startSession} onGoToWords={onGoToWords} />
       </Screen>
     )
   }

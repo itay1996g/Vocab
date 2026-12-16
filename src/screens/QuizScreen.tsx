@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { isCorrectAnswer } from '../answer'
-import { recordReview, type Deck, type Word } from '../db'
+import { recordReview, type Deck, type Lesson, type Word } from '../db'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
 import { PracticeSetup } from '../components/PracticeSetup'
@@ -12,10 +12,11 @@ import { answerOf, missedItems, promptOf, shuffle, type PracticeItem, type Sessi
 interface QuizScreenProps {
   words: Word[]
   decks: Deck[]
+  lesson: Lesson | undefined
   onGoToWords: () => void
 }
 
-export function QuizScreen({ words, decks, onGoToWords }: QuizScreenProps) {
+export function QuizScreen({ words, decks, lesson, onGoToWords }: QuizScreenProps) {
   const [session, setSession] = useState<Session | null>(null)
   const [typedAnswer, setTypedAnswer] = useState('')
   const [checkedCorrect, setCheckedCorrect] = useState<boolean | null>(null)
@@ -46,7 +47,7 @@ export function QuizScreen({ words, decks, onGoToWords }: QuizScreenProps) {
   if (!session) {
     return (
       <Screen title="Quiz" subtitle="Type the translation of each word">
-        <PracticeSetup mode="quiz" words={quizWords} decks={decks} onStart={startSession} onGoToWords={onGoToWords} />
+        <PracticeSetup mode="quiz" words={quizWords} decks={decks} lesson={lesson} onStart={startSession} onGoToWords={onGoToWords} />
       </Screen>
     )
   }

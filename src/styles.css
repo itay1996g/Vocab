@@ -1157,3 +1157,41 @@ select.input {
     transition: none !important;
   }
 }
+
+/* Last lesson */
+
+.lesson-button {
+  margin-top: 12px;
+}
+
+.lesson-text {
+  font-size: 16px;
+}
+
+.lesson-preview {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.lesson-row.error {
+  background: var(--bad-soft);
+}
+
+.lesson-error,
+.field-hint .warn {
+  color: var(--bad);
+  font-size: 13px;
+}

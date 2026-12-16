@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Deck, Word } from '../db'
+import type { Deck, Lesson, Word } from '../db'
 import {
   ALL_WORDS,
   pickItems,
@@ -11,6 +11,7 @@ import {
   type Scope,
 } from '../practice'
 import { EmptyState } from './EmptyState'
+import { LessonModal } from './LessonModal'
 import { ScopeChips } from './ScopeChips'
 import { Segmented } from './Segmented'
 
@@ -39,16 +40,18 @@ interface PracticeSetupProps {
   mode: 'cards' | 'quiz'
   words: Word[]
   decks: Deck[]
+  lesson: Lesson | undefined
   onStart: (items: PracticeItem[]) => void
   onGoToWords: () => void
 }
 
-export function PracticeSetup({ mode, words, decks, onStart, onGoToWords }: PracticeSetupProps) {
+export function PracticeSetup({ mode, words, decks, lesson, onStart, onGoToWords }: PracticeSetupProps) {
   const setupKey = `setup:${mode}`
   const [setup, setSetup] = useState<Setup>(() => {
     const savedSetup = localStorage.getItem(setupKey)
     return savedSetup ? { ...DEFAULT_SETUP, ...JSON.parse(savedSetup) } : DEFAULT_SETUP
   })
+  const [lessonModalOpen, setLessonModalOpen] = useState(false)
 
   if (words.length === 0) {
     return (
@@ -67,14 +70,26 @@ export function PracticeSetup({ mode, words, decks, onStart, onGoToWords }: Prac
   }
 
   const scope = validScope(setup.scope, decks)
-  const scopeWords = wordsInScope(words, scope)
+  const lessonWordIds = new Set(lesson?.wordIds)
+  const scopeWords = wordsInScope(words, scope, lessonWordIds)
   const sessionSize = setup.size === ALL_WORDS ? scopeWords.length : Math.min(setup.size, scopeWords.length)
 
   return (
     <>
       <section className="card">
         <h2>Practice</h2>
-        <ScopeChips words={words} decks={decks} value={scope} onChange={(nextScope) => updateSetup({ scope: nextScope })} />
+        <ScopeChips
+          words={words}
+          decks={decks}
+          lessonWordIds={lessonWordIds}
+          value={scope}
+          onChange={(nextScope) => updateSetup({ scope: nextScope })}
+        />
+        {scope === 'lesson' && (
+          <button className="button secondary block lesson-button" onClick={() => setLessonModalOpen(true)}>
+            {lesson ? 'Edit last lesson' : 'Add your last lesson'}
+          </button>
+        )}
       </section>
 
       <section className="card">
@@ -98,6 +113,8 @@ export function PracticeSetup({ mode, words, decks, onStart, onGoToWords }: Prac
       >
         Start {mode === 'cards' ? 'flashcards' : 'quiz'} with {plural(sessionSize, 'word')}
       </button>
+
+      {lessonModalOpen && <LessonModal lesson={lesson} onClose={() => setLessonModalOpen(false)} />}
     </>
   )
 }
