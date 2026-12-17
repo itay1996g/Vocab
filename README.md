@@ -29,6 +29,7 @@ npm run dev
 - A new install starts with the Spanish words in `src/data/starter-words.json`. When you change that file, add 1 to the database version in `src/db.ts`, so older installs get the missing words.
 - To practice your last lesson, open Quiz > Last lesson > Edit last lesson and paste one word in each line, for example `el marisco - seafood`. Save replaces the lesson.
 - A device with no lesson starts with the lesson in `src/data/starter-lesson.txt`.
+- An upgrade adds the words in `src/data/lesson-additions.txt` to a lesson that a device saved. To add more words later, replace that file, add them to the starter lesson and add 1 to the database version.
 - Export a backup from Settings from time to time ("Save to Files"). Import merges the file and skips words you already have.
 - In the translation, separate several correct answers with "," or "/". Text in parentheses is optional in the quiz.
 - To change the app icon, edit `public/logo.svg` and run `npm run icons`.

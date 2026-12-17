@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable, type Transaction } from 'dexie'
+import lessonAdditions from './data/lesson-additions.txt?raw'
 import starterLesson from './data/starter-lesson.txt?raw'
 import starterWords from './data/starter-words.json'
 import { writeLesson } from './lesson'
@@ -53,7 +54,7 @@ const STARTER_WORDS = starterWords as WordList
 
 // A new install gets the starter words when the database is created, and an older install gets the missing ones at each upgrade.
 // Add 1 to the version when the starter words change.
-db.version(6)
+db.version(7)
   .stores({ decks: '++id', words: '++id, deckId', lessons: 'id' })
   .upgrade(async (transaction) => {
     // An empty bank was deleted on purpose, so it stays empty.
@@ -61,6 +62,7 @@ db.version(6)
     await addStarterWords(transaction)
     await moveStarterWordsOutOfNouns(transaction)
     await addStarterLesson(transaction)
+    await addLessonAdditions(transaction)
   })
 db.on('populate', async (transaction) => {
   await addStarterWords(transaction)
@@ -75,6 +77,15 @@ function addStarterWords(transaction: Transaction) {
 async function addStarterLesson(transaction: Transaction) {
   if (await transaction.table('lessons').get(LAST_LESSON_ID)) return
   await writeLesson(starterLesson, transaction.table('words'), transaction.table('lessons'))
+}
+
+// Words added to the last lesson after a device saved it. The starter lesson has them already.
+async function addLessonAdditions(transaction: Transaction) {
+  const lesson: Lesson | undefined = await transaction.table('lessons').get(LAST_LESSON_ID)
+  if (!lesson) return
+  if (lesson.text.includes(lessonAdditions.trim())) return
+  const text = `${lesson.text.trimEnd()}\n\n${lessonAdditions}`
+  await writeLesson(text, transaction.table('words'), transaction.table('lessons'))
 }
 
 // Version 3 moved some starter words from Nouns to topic decks, like mesa to House. A word that is still in Nouns moves too.
